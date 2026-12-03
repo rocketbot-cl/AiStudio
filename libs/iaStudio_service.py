@@ -1,5 +1,29 @@
+import os
 import ia_requests as requests
 from datetime import datetime
+
+DEFAULT_CONNECT_TIMEOUT = 30   # seconds to establish the connection
+DEFAULT_READ_TIMEOUT = 300     # seconds to wait for run_task response (WAIT mode)
+GET_READ_TIMEOUT = 60          # seconds to wait for GET responses
+
+
+def to_seconds(value, default):
+    try:
+        value = float(value)
+        return value if value > 0 else default
+    except (TypeError, ValueError):
+        return default
+
+
+def request(method, url, timeout, **kwargs):
+    try:
+        return requests.request(method, url, timeout=timeout, **kwargs)
+    except requests.exceptions.ConnectTimeout:
+        raise Exception(f"Could not connect to AiStudio within {timeout[0]:g} seconds.")
+    except requests.exceptions.ReadTimeout:
+        raise Exception(f"AiStudio did not respond within {timeout[1]:g} seconds.")
+    except requests.exceptions.ConnectionError as e:
+        raise Exception(f"Connection error with AiStudio: {e}")
 
 SERVERS = {
     "PROD": "https://api-emailgpt.rocketbot.com/",
@@ -37,7 +61,7 @@ class IAStudio:
     def get_tasks(self):
         url = self.url + "api/tasks"
         headers = {'Authorization': f"Bearer {self.api_key}"}
-        response = requests.get(url, headers=headers)
+        response = request('GET', url, (DEFAULT_CONNECT_TIMEOUT, GET_READ_TIMEOUT), headers=headers)
         tasks = response.json().get("data")
         tasks_list = []
         for task in tasks:
@@ -51,17 +75,10 @@ class IAStudio:
                 })
         return tasks_list
     
-    def run_task(self, task_id, mode, file_path=None, range_=None, text=None):
-        if file_path:
-            file_name = file_path.split("/")[-1]
-            file_extension = file_name.split(".")[-1].lower()
-            if file_extension not in FILE_TYPES:
-                raise Exception("Invalid file extension. Supported extensions: mp3, wav, ogg, oga for VOICE tasks, txt and pdf for TEXT tasks, jpg, jpeg, png and pdf for IMAGE tasks")
-            files=[
-                ('file', (file_name, open(file_path, 'rb'), FILE_TYPES[file_extension]))
-            ]
-        else:
-            files = None
+    def run_task(self, task_id, mode, file_path=None, range_=None, text=None,
+                 connect_timeout=None, read_timeout=None):
+        timeout = (to_seconds(connect_timeout, DEFAULT_CONNECT_TIMEOUT),
+                   to_seconds(read_timeout, DEFAULT_READ_TIMEOUT))
 
         data = {'runMode': mode}
         if range_:
@@ -76,27 +93,35 @@ class IAStudio:
             data['text'] = text
         url = self.url + f"api/tasks/run/{task_id}"
         headers = {'Authorization': f"Bearer {self.api_key}"}
-        
-        response = requests.post(url, headers=headers, data=data, files=files)
-        #return response.json()
+
+        if file_path:
+            file_name = os.path.basename(file_path)
+            file_extension = os.path.splitext(file_name)[1].lstrip(".").lower()
+            if file_extension not in FILE_TYPES:
+                raise Exception("Invalid file extension. Supported extensions: mp3, wav, ogg, oga for VOICE tasks, txt and pdf for TEXT tasks, jpg, jpeg, png and pdf for IMAGE tasks")
+            with open(file_path, 'rb') as fh:
+                files = [('file', (file_name, fh, FILE_TYPES[file_extension]))]
+                response = request('POST', url, timeout, headers=headers, data=data, files=files)
+        else:
+            response = request('POST', url, timeout, headers=headers, data=data)
+
         try:
             return response.json()
         except Exception:
             # If it's not a JSON, it's probably an HTML error from the server.
             error_text = response.text
             if "<h1>" in error_text and "</h1>" in error_text:
-
                 start = error_text.find('<h1>') + len('<h1>')
                 end = error_text.find('</h1>', start)
                 error_message = error_text[start:end].strip()
                 raise Exception(f"The server returned an error: {error_message}")
             else:
-                raise Exception(f"The server returned an error: {error_text}")        
-    
+                raise Exception(f"The server returned an error: {error_text}")
+
     def get_entities(self):
         url = self.url + "api/entities/all"
         headers = {'Authorization': f"Bearer {self.api_key}"}
-        response = requests.get(url, headers=headers)
+        response = request('GET', url, (DEFAULT_CONNECT_TIMEOUT, GET_READ_TIMEOUT), headers=headers)
         if response.json().get('error'):
             raise Exception(response.json().get('error'))
         
@@ -104,7 +129,7 @@ class IAStudio:
         url = self.url + f"api/tasks/results/{task_id}"
         headers = {'Authorization': f"Bearer {self.api_key}"}
 
-        response = requests.get(url, headers=headers)
+        response = request('GET', url, (DEFAULT_CONNECT_TIMEOUT, GET_READ_TIMEOUT), headers=headers)
         response_data = response.json()
 
         results = [item['result'] for item in response_data.get('data', [])]

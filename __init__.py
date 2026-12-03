@@ -79,13 +79,15 @@ try:
             end_date = GetParams("end_date")
             result = GetParams("result")
             text = GetParams("text")
+            connect_timeout = GetParams("connect_timeout")
+            read_timeout = GetParams("read_timeout")
 
             try:
                 range_ = None
                 if start_date and end_date:
                     range_ = [start_date, end_date]
                 
-                res = mod_iaStudio.run_task(task_id, mode, file, range_, text)
+                res = mod_iaStudio.run_task(task_id, mode, file, range_, text, connect_timeout, read_timeout)
                 if res.get('status') == False:
                     if 'You need to provide afterDate and beforeDate' in res.get('message'):
                         raise Exception("To run this task you must specify the start and end range date.")

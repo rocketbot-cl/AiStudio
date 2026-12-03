@@ -90,6 +90,17 @@ try:
                     range_ = [start_date, end_date]
 
                 res = mod_iaStudio.run_task(task_id, mode, file, range_, text, connect_timeout, read_timeout)
+                if return_json:
+                    # The API middlewares (token, permissions, file upload) answer errors with
+                    # "success": false instead of "status": false, so also check them and the HTTP code.
+                    # Only in JSON mode, to keep the previous behavior when the checkbox is unchecked.
+                    status_code = getattr(mod_iaStudio, "last_status_code", None)
+                    if (res.get('status') == False or res.get('success') == False
+                            or (status_code is not None and status_code >= 400)):
+                        message = res.get('message') or f"AiStudio returned HTTP {status_code}."
+                        if 'You need to provide afterDate and beforeDate' in message:
+                            raise Exception("To run this task you must specify the start and end range date.")
+                        raise Exception(message)
                 if res.get('status') == False:
                     if 'You need to provide afterDate and beforeDate' in (res.get('message') or ''):
                         raise Exception("To run this task you must specify the start and end range date.")

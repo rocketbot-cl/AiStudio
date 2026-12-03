@@ -3,23 +3,23 @@
 
 
 # AiStudio
-  
-Module to work with the Ai Studio API  
+
+Module to work with the Ai Studio API
 
 *Read this in other languages: [English](Manual_AiStudio.md), [Português](Manual_AiStudio.pr.md), [Español](Manual_AiStudio.es.md)*
-  
+
 ![banner](imgs/Banner_AiStudio.png)
 ## How to install this module
-  
+
 To install the module in Rocketbot Studio, it can be done in two ways:
 1. Manual: __Download__ the .zip file and unzip it in the modules folder. The folder name must be the same as the module and inside it must have the following files and folders: \__init__.py, package.json, docs, example and libs. If you have the application open, refresh your browser to be able to use the new module.
-2. Automatic: When entering Rocketbot Studio on the right margin you will find the **Addons** section, select **Install Mods**, search for the desired module and press install.  
+2. Automatic: When entering Rocketbot Studio on the right margin you will find the **Addons** section, select **Install Mods**, search for the desired module and press install.
 
 
 ## Description of the commands
 
 ### Login
-  
+
 Login to Ai Studio
 |Parameters|Description|example|
 | --- | --- | --- |
@@ -28,14 +28,14 @@ Login to Ai Studio
 |Assign result to variable|Variable where the result will be stored.|Variable|
 
 ### Get tasks
-  
+
 Obtains the tasks of the user
 |Parameters|Description|example|
 | --- | --- | --- |
 |Assign result to variable|Variable where the result will be stored.|Variable|
 
 ### Run task
-  
+
 Runs a task of the user
 |Parameters|Description|example|
 | --- | --- | --- |
@@ -45,10 +45,12 @@ Runs a task of the user
 |End date (EMAIL task)|End date until which the emails will be searched. Mandatory in case the task is of type EMAIL.|30/10/2021|
 |Text (text type tasks)|Text to be sent for AiStudio processing.|Lorem ipsum dolor sit amet consectetur adipiscing elit lacinia varius, facilisi venenatis ornare mattis eget nisl curae integer montes molestie, lectus felis ultricies tempor neque mauris nam aptent.|
 |Input file|File that will be sent to the task. Required in case the task needs it.|File|
+|Connection timeout (sec)|Maximum seconds to establish the connection with AiStudio. Default 30.|30|
+|Response timeout (sec)|Maximum seconds to wait for the task response. Default 300 (5 min). If exceeded, the command raises an error.|300|
 |Assign result to variable|Variable where the result will be stored.|Variable|
 
 ### Get results
-  
+
 Get the results of a task by ID
 |Parameters|Description|example|
 | --- | --- | --- |

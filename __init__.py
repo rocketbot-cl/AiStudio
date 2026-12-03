@@ -79,21 +79,59 @@ try:
             end_date = GetParams("end_date")
             result = GetParams("result")
             text = GetParams("text")
+            connect_timeout = GetParams("connect_timeout")
+            read_timeout = GetParams("read_timeout")
+            # Disabled by default to keep the previous behavior (result / False)
+            return_json = str(GetParams("return_json")).strip().lower() == "true"
 
             try:
                 range_ = None
                 if start_date and end_date:
                     range_ = [start_date, end_date]
-                
-                res = mod_iaStudio.run_task(task_id, mode, file, range_, text)
+
+                res = mod_iaStudio.run_task(task_id, mode, file, range_, text, connect_timeout, read_timeout)
+                if return_json:
+                    # The API middlewares (token, permissions, file upload) answer errors with
+                    # "success": false instead of "status": false, so also check them and the HTTP code.
+                    # Only in JSON mode, to keep the previous behavior when the checkbox is unchecked.
+                    status_code = getattr(mod_iaStudio, "last_status_code", None)
+                    if (res.get('status') == False or res.get('success') == False
+                            or (status_code is not None and status_code >= 400)):
+                        message = res.get('message') or f"AiStudio returned HTTP {status_code}."
+                        if 'You need to provide afterDate and beforeDate' in message:
+                            raise Exception("To run this task you must specify the start and end range date.")
+                        raise Exception(message)
                 if res.get('status') == False:
-                    if 'You need to provide afterDate and beforeDate' in res.get('message'):
+                    if 'You need to provide afterDate and beforeDate' in (res.get('message') or ''):
                         raise Exception("To run this task you must specify the start and end range date.")
                     raise Exception(res.get('message'))
-                SetVar(result, res)
+
+                if return_json:
+                    SetVar(result, {
+                        "status": True,
+                        "status_code": getattr(mod_iaStudio, "last_status_code", None),
+                        "message": res,
+                        "reason": None,
+                    })
+                else:
+                    SetVar(result, res)
 
             except Exception as e:
-                SetVar(result, False)
+                if return_json:
+                    if isinstance(e, NameError):
+                        reason = "You must login first."
+                        status_code = None
+                    else:
+                        reason = str(e)
+                        status_code = getattr(mod_iaStudio, "last_status_code", None)
+                    SetVar(result, {
+                        "status": False,
+                        "status_code": status_code,
+                        "message": "Error running task.",
+                        "reason": reason,
+                    })
+                else:
+                    SetVar(result, False)
                 PrintException()
                 raise e
             

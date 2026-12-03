@@ -77,7 +77,9 @@ class IAStudio:
     
     def run_task(self, task_id, mode, file_path=None, range_=None, text=None,
                  connect_timeout=None, read_timeout=None):
-        timeout = (to_seconds(connect_timeout, DEFAULT_CONNECT_TIMEOUT),
+        # HTTP status code of the last run_task call (None if no response was received)
+        self.last_status_code = None
+        timeout =(to_seconds(connect_timeout, DEFAULT_CONNECT_TIMEOUT),
                    to_seconds(read_timeout, DEFAULT_READ_TIMEOUT))
 
         data = {'runMode': mode}
@@ -104,6 +106,8 @@ class IAStudio:
                 response = request('POST', url, timeout, headers=headers, data=data, files=files)
         else:
             response = request('POST', url, timeout, headers=headers, data=data)
+
+        self.last_status_code = response.status_code
 
         try:
             return response.json()

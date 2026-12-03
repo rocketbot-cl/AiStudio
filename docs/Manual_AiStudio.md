@@ -48,6 +48,20 @@ Runs a task of the user
 |Connection timeout (sec)|Maximum seconds to establish the connection with AiStudio. Default 30.|30|
 |Response timeout (sec)|Maximum seconds to wait for the task response. Default 300 (5 min). If exceeded, the command raises an error.|300|
 |Assign result to variable|Variable where the result will be stored.|Variable|
+|Return detailed JSON|If checked, instead of the result/False the variable is assigned a JSON with the format {status, status_code, message, reason}.||
+
+#### Migration: enabling "Return detailed JSON"
+
+If the checkbox stays unchecked, nothing changes. Once checked, the variable is **never `False`**: it always holds a JSON `{status, status_code, message, reason}`. Before checking it:
+
+1. **Find where the result variable is used** (conditions, other commands, logs, emails, files).
+2. **Update conditions that compare with `False`/`True`**: `{result} == False` becomes `{result}['status'] == False`. Otherwise the condition is never met.
+3. **Update where you read the task data**: it is now inside `message`. `{result}['data']` becomes `{result}['message']['data']`.
+4. **Error handling stays the same**: if the task fails, the command still raises the error (Try/Catch). In the Catch you can read the cause in `{result}['reason']` and the HTTP code in `{result}['status_code']`.
+5. **Check where you display or store the whole variable** (logs, emails, Excel, database): its content has a different shape.
+6. **Test the robot twice**: with a task that works and forcing an error (for example, an invalid Task ID).
+
+To roll back, uncheck the checkbox: the command works as before.
 
 ### Get results
 

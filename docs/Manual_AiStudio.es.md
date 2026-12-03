@@ -48,6 +48,20 @@ Ejecuta una task del usuario
 |Tiempo para conectar (seg)|Segundos máximos para establecer la conexión con AiStudio. Por defecto 30.|30|
 |Tiempo máximo de respuesta (seg)|Segundos máximos de espera de la respuesta de la task. Por defecto 300 (5 min). Si se supera, el comando lanza un error.|300|
 |Asignar resultado a variable|Variable donde se almacenará el resultado.|Variable|
+|Retornar JSON detallado|Si se marca, en lugar del resultado/False se asigna a la variable un JSON con el formato {status, status_code, message, reason}.||
+
+#### Migración: activar "Retornar JSON detallado"
+
+Si el checkbox queda desmarcado, no cambia nada. Al marcarlo, la variable **nunca vale `False`**: siempre trae un JSON `{status, status_code, message, reason}`. Antes de marcarlo:
+
+1. **Buscá dónde se usa la variable del resultado** (condiciones, otros comandos, logs, mails, archivos).
+2. **Cambiá las condiciones que comparan con `False`/`True`**: `{resultado} == False` pasa a ser `{resultado}['status'] == False`. Si no, la condición nunca se cumple.
+3. **Cambiá dónde lees los datos de la task**: ahora están dentro de `message`. `{resultado}['data']` pasa a ser `{resultado}['message']['data']`.
+4. **El manejo de errores sigue igual**: si la task falla, el comando sigue lanzando el error (Try/Catch). En el Catch podés leer el motivo en `{resultado}['reason']` y el código HTTP en `{resultado}['status_code']`.
+5. **Revisá dónde mostrás o guardás la variable entera** (logs, mails, Excel, base de datos): el contenido tiene otra forma.
+6. **Probá el robot dos veces**: con una task que funcione y forzando un error (por ejemplo, un Task ID inválido).
+
+Para volver atrás, desmarcá el checkbox: el comando vuelve a funcionar como antes.
 
 ### Obtener resultados
 

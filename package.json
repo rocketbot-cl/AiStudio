@@ -7,7 +7,7 @@
         "pr": "Módulo para trabalhar com a API do Ai Studio Rocketbot"
     },
     "disclaimer": "THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY APPLICABLE LAW. EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM “AS IS” WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE. THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM IS WITH YOU. SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF ALL NECESSARY SERVICING, REPAIR OR CORRECTION.",
-    "version": "1.3.5",
+    "version": "1.4.0",
     "license": "MIT",
     "homepage": "http://rocketbot.com/",
     "linux": true,
@@ -452,6 +452,26 @@
                         "data_type": "str",
                         "default": null,
                         "required": true
+                    },
+                    {
+                        "type": "checkbox",
+                        "title": {
+                            "es": "Retornar JSON detallado",
+                            "en": "Return detailed JSON",
+                            "pr": "Retornar JSON detalhado"
+                        },
+                        "description": {
+                            "es": "Si se marca, en lugar del resultado/False se asigna a la variable un JSON con el formato {status, status_code, message, reason}.",
+                            "en": "If checked, instead of the result/False the variable is assigned a JSON with the format {status, status_code, message, reason}.",
+                            "pr": "Se marcado, em vez do resultado/False é atribuído à variável um JSON com o formato {status, status_code, message, reason}."
+                        },
+                        "help": {
+                            "es": "status: True/False. status_code: código HTTP (None si no hubo respuesta). message: resultado de la task o mensaje de error. reason: detalle del error.",
+                            "en": "status: True/False. status_code: HTTP code (None if there was no response). message: task result or error message. reason: error detail.",
+                            "pr": "status: True/False. status_code: código HTTP (None se não houve resposta). message: resultado da task ou mensagem de erro. reason: detalhe do erro."
+                        },
+                        "id": "return_json",
+                        "css": "col-md-6"
                     }
                 ]
             },
